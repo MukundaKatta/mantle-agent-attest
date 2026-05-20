@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mantle-agent-attest"
+version = "0.1.0"
+description = "Verifiable agent-run attestations on the Mantle EVM L2. Hash an agent's JSONL audit log into a Merkle root, sign it, post it on-chain, and prove a single run later."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Mukunda Rao Katta", email = "mukunda.vjcs6@gmail.com" }]
+keywords = [
+  "ai",
+  "agents",
+  "mantle",
+  "evm",
+  "attestation",
+  "merkle",
+  "audit",
+  "turing-test",
+  "verifiable-agents",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "eth-account>=0.11",
+]
+
+[project.optional-dependencies]
+onchain = ["web3>=6.20"]
+dev     = ["pytest>=8.0", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/MukundaKatta/mantle-agent-attest"
+Source   = "https://github.com/MukundaKatta/mantle-agent-attest"
+Issues   = "https://github.com/MukundaKatta/mantle-agent-attest/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mantle_agent_attest"]
