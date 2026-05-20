@@ -1,5 +1,9 @@
 # mantle-agent-attest
 
+[![PyPI](https://img.shields.io/pypi/v/mantle-agent-attest.svg)](https://pypi.org/project/mantle-agent-attest/)
+
+![demo](docs/demo.gif)
+
 Verifiable AI-agent-run attestations on the [Mantle](https://www.mantle.xyz/)
 EVM L2. Built for the
 [Mantle Turing Test Phase 2](https://dorahacks.io/) hackathon on DoraHacks.
