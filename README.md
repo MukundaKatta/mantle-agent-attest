@@ -57,20 +57,33 @@ assert verify_inclusion(target, proof, att.root)
 
 ## Publish on-chain (Mantle Sepolia)
 
-```bash
-# 1. Deploy the registry once (forge / hardhat / foundry — see contracts/README.md)
-forge create \
-  --rpc-url https://rpc.sepolia.mantle.xyz \
-  --private-key $YOUR_KEY \
-  contracts/AgentAttestationRegistry.sol:AgentAttestationRegistry
+No forge / hardhat needed. The committed
+`contracts/AgentAttestationRegistry.json` artifact holds the ABI +
+bytecode (compiled with `solc 0.8.24`, optimizer on, 200 runs), and
+`examples/deploy_contract.py` deploys straight from it via `web3.py`.
 
-# 2. Use the deployed address to attest a run
+```bash
+# 1. Get free Mantle Sepolia gas: https://faucet.sepolia.mantle.xyz/
+# 2. Deploy:
+pip install "mantle-agent-attest[onchain]"
+export DEPLOYER_KEY=0xYourPrivateKey
+python examples/deploy_contract.py            # Mantle Sepolia
+# python examples/deploy_contract.py --mainnet  # Mantle mainnet
+
+# 3. Use the deployed address:
 export MANTLE_REGISTRY=0xDeployedRegistryAddress
 export AGENT_KEY=0xYourAgentPrivateKey
 python examples/submit_attestation.py runs/watchdog.jsonl --run-id scrape-2026-05-20
 ```
 
 Mantle Sepolia testnet has free gas via the public faucet.
+
+To recompile the contract from source (only if you change the `.sol`):
+
+```bash
+pip install py-solc-x
+python scripts/compile.py
+```
 
 ## Why Mantle
 
