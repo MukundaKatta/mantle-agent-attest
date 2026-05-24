@@ -109,7 +109,10 @@ class RegistryClient:
             "maxPriorityFeePerGas": w3.to_wei(1, "gwei"),
         })
         signed = Account.sign_transaction(tx, private_key=sender_key)
-        tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+        # eth_account 0.13+ renamed `rawTransaction` to `raw_transaction`;
+        # accept either so we work on both web3 v6 and v7 era installs.
+        raw = getattr(signed, "raw_transaction", None) or signed.rawTransaction
+        tx_hash = w3.eth.send_raw_transaction(raw)
         return tx_hash.hex()
 
     def get(self, run_id: str) -> dict[str, Any]:
