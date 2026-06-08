@@ -8,8 +8,26 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import Iterable, Sequence
 
-from eth_account import Account
-from eth_account.messages import encode_defunct
+
+# `eth_account` is only needed for the signing helpers (`sign_root`,
+# `verify_signature`, `build_attestation`). The Merkle core
+# (`canonical_event_hash`, `merkle_root`, `merkle_proof`,
+# `verify_inclusion`) is pure stdlib, so we import `eth_account` lazily.
+# That keeps the module importable in a test/CI/no-RPC context that only
+# exercises the offline Merkle helpers, as the package docstring promises.
+def _require_eth_account() -> tuple[type, "object"]:
+    """Import `eth_account` on demand, raising a friendly error if missing.
+
+    Returns the ``Account`` class and the ``encode_defunct`` callable."""
+    try:
+        from eth_account import Account
+        from eth_account.messages import encode_defunct
+    except ImportError as e:  # pragma: no cover - import guard
+        raise ImportError(
+            "eth_account is required for signing/verification. Install the "
+            'base package which depends on it: pip install mantle-agent-attest'
+        ) from e
+    return Account, encode_defunct
 
 
 # ---- canonical event hashing ---------------------------------------------
@@ -91,6 +109,7 @@ def sign_root(root: bytes, *, signer_key: str) -> str:
     `ecrecover(prefix||root)`."""
     if len(root) != 32:
         raise ValueError("root must be 32 bytes")
+    Account, encode_defunct = _require_eth_account()
     msg = encode_defunct(primitive=root)
     sig = Account.sign_message(msg, private_key=signer_key)
     return sig.signature.hex()
@@ -101,6 +120,7 @@ def verify_signature(root: bytes, signature: str, expected_address: str) -> bool
     and check it matches the expected address."""
     if len(root) != 32:
         raise ValueError("root must be 32 bytes")
+    Account, encode_defunct = _require_eth_account()
     msg = encode_defunct(primitive=root)
     recovered = Account.recover_message(msg, signature=signature)
     return recovered.lower() == expected_address.lower()
@@ -149,6 +169,7 @@ def build_attestation(
     signer_key: str,
 ) -> Attestation:
     """End-to-end: hash each event, Merkle-root them, sign the root."""
+    Account, _ = _require_eth_account()
     leaves = [canonical_event_hash(e) for e in events]
     root = merkle_root(leaves)
     sig = sign_root(root, signer_key=signer_key)
