@@ -48,3 +48,5 @@ Issues   = "https://github.com/MukundaKatta/mantle-agent-attest/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mantle_agent_attest"]
+# Ship the PEP 561 marker so type checkers honour the package's inline hints.
+artifacts = ["src/mantle_agent_attest/py.typed"]
